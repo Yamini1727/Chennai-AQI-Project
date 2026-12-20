@@ -1,8 +1,8 @@
 # Chennai AQI Forecasting & Personalized Health Alerts
 
 Next-day Air Quality Index (AQI) forecasting for five Chennai monitoring stations
-(Kodungaiyur, Koyambedu, Perungudi, Royapuram, Manali), combining CPCB pollutant
-readings with NASA POWER weather data, plus a Flask web app that shows live AQI,
+(Kodungaiyur, Koyambedu, Perungudi, Royapuram, Manali), combining daily pollutant
+readings with weather data, plus a Flask web app that shows live AQI,
 tomorrow's forecast and personalized health alerts.
 
 ## Project structure
@@ -41,8 +41,9 @@ python train_model.py
 
 ## Data sources
 
-- Pollutant data: Central Pollution Control Board (CPCB) monitoring stations
-- Weather data: NASA POWER (T2M, RH2M, WS2M, WD2M, PRECTOTCORR, PS)
+- Historical data (`chennai_aqi_weather_merged.csv`): daily pollutant readings (SO2, NO2, CO, PM2.5, PM10)
+  for the five stations, merged with daily weather (temperature, humidity, wind speed and direction,
+  precipitation, surface pressure)
 - Live data: Open-Meteo Air Quality and Forecast APIs (free, no API key needed)
 
 AQI is computed with the CPCB National AQI breakpoints.
