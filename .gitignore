@@ -1,0 +1,19 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+venv*/
+.venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Screenshots and scratch files
+Screenshot*.png
+test.py
+
+# Secrets
+.env

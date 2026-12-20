@@ -1,0 +1,428 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Chennai Air &mdash; Personalized Health Alert</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --limestone: #E7E2D6;
+    --limestone-deep: #DAD4C4;
+    --ink: #22333B;
+    --ink-soft: #3F5259;
+    --turmeric: #C9A227;
+    --line: rgba(34,51,59,0.14);
+
+    /* CPCB category colors -- the real, functional accent system of this page */
+    --good: #4C9A5B;
+    --satisfactory: #9BB84A;
+    --moderate: #E0B93D;
+    --poor: #E08A3D;
+    --verypoor: #C9503F;
+    --severe: #7A2E3A;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background: var(--limestone);
+    color: var(--ink);
+    font-family: 'IBM Plex Sans', sans-serif;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    padding: 32px 16px 64px;
+  }
+
+  .page{ width:100%; max-width: 560px; }
+
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin: 0 0 6px 2px;
+  }
+
+  h1{
+    font-family:'Fraunces', serif;
+    font-weight: 600;
+    font-size: 34px;
+    line-height: 1.08;
+    margin: 0 0 18px 0;
+    letter-spacing: -0.01em;
+  }
+
+  .card{
+    background: #FBF9F4;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 18px;
+  }
+
+  label{
+    display:block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    margin-bottom: 6px;
+  }
+
+  select, input[type=number]{
+    width:100%;
+    font-family:'IBM Plex Sans', sans-serif;
+    font-size: 15px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+  }
+  select:focus, input:focus{ outline: 2px solid var(--turmeric); outline-offset: 1px; }
+
+  .row{ display:flex; gap: 14px; }
+  .row > div{ flex:1; }
+
+  .token-note{
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    margin-top: 8px;
+    line-height: 1.45;
+  }
+  .token-note a{ color: var(--ink); }
+
+  /* ---- Signature element: the live "sky band" ---- */
+  .sky{
+    border-radius: 14px;
+    padding: 26px 22px;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 18px;
+    transition: background 0.6s ease;
+    background: linear-gradient(135deg, #7C9A92, #5C7A76);
+  }
+  .sky::after{
+    content:"";
+    position:absolute; inset:0;
+    background: radial-gradient(ellipse at top right, rgba(255,255,255,0.18), transparent 60%);
+    pointer-events:none;
+  }
+  .sky-station{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    opacity: 0.85;
+  }
+  .sky-aqi{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 56px;
+    font-weight: 600;
+    line-height: 1;
+    margin: 10px 0 4px;
+  }
+  .sky-category{
+    font-family:'Fraunces', serif;
+    font-size: 20px;
+    font-weight: 600;
+  }
+  .sky-updated{
+    font-size: 12.5px;
+    opacity: 0.85;
+    margin-top: 8px;
+  }
+
+  .status-line{
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin: -6px 0 16px 2px;
+    min-height: 16px;
+  }
+
+  .checks{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 16px;
+    margin-top: 4px;
+  }
+  .check{
+    display:flex;
+    align-items:center;
+    gap: 8px;
+    font-size: 14px;
+  }
+  .check input{ accent-color: var(--turmeric); width:16px; height:16px; }
+
+  button{
+    width:100%;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+    padding: 13px;
+    border-radius: 10px;
+    border: none;
+    background: var(--ink);
+    color: #FBF9F4;
+    cursor:pointer;
+    transition: transform 0.12s ease, background 0.2s ease;
+  }
+  button:hover{ background: var(--ink-soft); }
+  button:active{ transform: scale(0.99); }
+
+  .result{
+    border-radius: 14px;
+    padding: 20px 22px;
+    border: 1px solid var(--line);
+    border-left: 6px solid var(--ink-soft);
+    background: #FBF9F4;
+    display:none;
+  }
+  .result.visible{ display:block; }
+  .result h3{
+    font-family:'Fraunces', serif;
+    margin: 0 0 8px 0;
+    font-size: 19px;
+  }
+  .result p{ margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--ink-soft); }
+  .result .tag{
+    display:inline-block;
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 100px;
+    margin-bottom: 10px;
+    color: #fff;
+  }
+
+  footer{
+    font-size: 12px;
+    color: var(--ink-soft);
+    text-align:center;
+    margin-top: 22px;
+    line-height:1.6;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="eyebrow">Chennai &middot; 5 CPCB stations &middot; live feed</div>
+  <h1>Is tomorrow's air safe<br/>for you, specifically?</h1>
+
+  <div class="card">
+    <div class="row" style="margin-bottom:14px;">
+      <div>
+        <label for="station">Station</label>
+        <select id="station">
+          <option value="Kodungaiyur" data-lat="13.140961" data-lon="80.248175">Kodungaiyur</option>
+          <option value="Koyambedu" data-lat="13.069400" data-lon="80.194800">Koyambedu</option>
+          <option value="Perungudi" data-lat="12.965400" data-lon="80.246100">Perungudi</option>
+          <option value="Royapuram" data-lat="13.104030" data-lon="80.293660">Royapuram</option>
+          <option value="Manali" data-lat="13.163610" data-lon="80.258560">Manali</option>
+        </select>
+      </div>
+      <div>
+        <label for="token">aqicn.org token</label>
+        <input type="text" id="token" placeholder="paste your free token" />
+      </div>
+    </div>
+    <div class="token-note">
+      Free, instant, no card: <a href="https://aqicn.org/data-platform/token/" target="_blank">aqicn.org/data-platform/token</a>.
+      Kept only in this browser tab &mdash; not saved anywhere.
+    </div>
+  </div>
+
+  <div class="sky" id="sky">
+    <div class="sky-station" id="skyStation">Select a station and fetch</div>
+    <div class="sky-aqi" id="skyAqi">&ndash;&ndash;</div>
+    <div class="sky-category" id="skyCategory">Awaiting reading</div>
+    <div class="sky-updated" id="skyUpdated"></div>
+  </div>
+
+  <button id="fetchBtn" style="margin-bottom:8px;">Fetch live AQI</button>
+  <div class="status-line" id="fetchStatus"></div>
+
+  <div class="card">
+    <label style="margin-bottom:12px;">If the live fetch doesn't work (some networks block it), enter today's AQI manually</label>
+    <input type="number" id="manualAqi" placeholder="e.g. 140" />
+  </div>
+
+  <div class="card">
+    <div class="row" style="margin-bottom:16px;">
+      <div>
+        <label for="age">Age</label>
+        <input type="number" id="age" placeholder="e.g. 34" />
+      </div>
+    </div>
+    <label>Health conditions (check any that apply)</label>
+    <div class="checks">
+      <label class="check"><input type="checkbox" value="asthma" /> Asthma</label>
+      <label class="check"><input type="checkbox" value="copd" /> COPD</label>
+      <label class="check"><input type="checkbox" value="cardiovascular" /> Heart disease</label>
+      <label class="check"><input type="checkbox" value="pregnancy" /> Pregnant</label>
+    </div>
+  </div>
+
+  <button id="checkBtn">Check my personalized alert</button>
+
+  <div style="height:16px;"></div>
+
+  <div class="result" id="result">
+    <span class="tag" id="resultTag">Category</span>
+    <h3 id="resultHeadline"></h3>
+    <p id="resultBody"></p>
+  </div>
+
+  <footer>
+    Category thresholds and health statements follow CPCB's published National AQI guidance.
+    Sensitive-group alert thresholds (children, 60+, asthma, COPD, heart disease, pregnancy) follow
+    WHO/EPA sensitive-group guidance: one AQI category earlier than the general public.
+  </footer>
+
+</div>
+
+<script>
+// ---- Same rules engine validated in the project's Part 4 notebook (Python), mirrored exactly ----
+const CATEGORY_TABLE = [
+  [0, 50, "Good", 0, "Minimal impact.", "#4C9A5B"],
+  [51, 100, "Satisfactory", 1, "May cause minor breathing discomfort to sensitive people.", "#9BB84A"],
+  [101, 200, "Moderate", 2, "May cause breathing discomfort to people with lung disease such as asthma, and discomfort to people with heart disease, children, and older adults.", "#E0B93D"],
+  [201, 300, "Poor", 3, "May cause breathing discomfort on prolonged exposure, and discomfort to people with heart disease.", "#E08A3D"],
+  [301, 400, "Very Poor", 4, "May cause respiratory illness on prolonged exposure; effects more pronounced in people with lung and heart disease.", "#C9503F"],
+  [401, 500, "Severe", 5, "May cause respiratory effects even in healthy people, and serious health impacts on people with lung/heart disease -- even during light activity.", "#7A2E3A"],
+];
+
+function categorize(aqi) {
+  for (const [lo, hi, label, rank, statement, color] of CATEGORY_TABLE) {
+    if (aqi >= lo && aqi <= hi) return { category: label, rank, statement, color };
+  }
+  return { category: "Severe", rank: 5, statement: CATEGORY_TABLE[5][4], color: CATEGORY_TABLE[5][5] };
+}
+
+const SENSITIVE_CONDITIONS = new Set(["asthma", "copd", "cardiovascular", "pregnancy"]);
+const GENERAL_ALERT_RANK = 3;
+const SENSITIVE_ALERT_RANK = 2;
+
+function deriveProfileFlags(age, conditions) {
+  const condSet = new Set(conditions.map(c => c.toLowerCase()));
+  const isChild = age !== null && age < 12;
+  const isElderly = age !== null && age >= 60;
+  const matched = [...condSet].filter(c => SENSITIVE_CONDITIONS.has(c));
+  const isSensitive = isChild || isElderly || matched.length > 0;
+  const labels = [];
+  if (isChild) labels.push("child");
+  if (isElderly) labels.push("elderly");
+  labels.push(...matched.sort());
+  return { isSensitive, labels };
+}
+
+function getPersonalizedAlert(forecastAqi, age, conditions, station) {
+  const cat = categorize(forecastAqi);
+  const profile = deriveProfileFlags(age, conditions);
+  const threshold = profile.isSensitive ? SENSITIVE_ALERT_RANK : GENERAL_ALERT_RANK;
+  const shouldAlert = cat.rank >= threshold;
+  return { station, forecastAqi, cat, profile, shouldAlert };
+}
+
+// ---- Live fetch ----
+let currentAqi = null;
+
+document.getElementById('fetchBtn').addEventListener('click', async () => {
+  const sel = document.getElementById('station');
+  const opt = sel.options[sel.selectedIndex];
+  const lat = opt.dataset.lat, lon = opt.dataset.lon, name = opt.value;
+  const token = document.getElementById('token').value.trim();
+  const statusEl = document.getElementById('fetchStatus');
+
+  if (!token) {
+    statusEl.textContent = "Enter your free aqicn.org token above, or use the manual AQI field below instead.";
+    return;
+  }
+
+  statusEl.textContent = "Fetching live reading...";
+  try {
+    const resp = await fetch(`https://api.waqi.info/feed/geo:${lat};${lon}/?token=${encodeURIComponent(token)}`);
+    const payload = await resp.json();
+    if (payload.status !== "ok") {
+      statusEl.textContent = `API error: ${JSON.stringify(payload.data)}. Try the manual AQI field below.`;
+      return;
+    }
+    currentAqi = payload.data.aqi;
+    updateSky(name, currentAqi, payload.data.time && payload.data.time.s);
+    statusEl.textContent = `Matched station: ${payload.data.city && payload.data.city.name}`;
+  } catch (e) {
+    statusEl.textContent = "Live fetch failed (network/CORS). Use the manual AQI field below -- the personalization logic works the same either way.";
+  }
+});
+
+function updateSky(stationName, aqi, timestamp) {
+  const cat = categorize(aqi);
+  document.getElementById('skyStation').textContent = stationName;
+  document.getElementById('skyAqi').textContent = Math.round(aqi);
+  document.getElementById('skyCategory').textContent = cat.category;
+  document.getElementById('skyUpdated').textContent = timestamp ? `As of ${timestamp}` : "";
+  const sky = document.getElementById('sky');
+  sky.style.background = `linear-gradient(135deg, ${cat.color}, ${shade(cat.color, -18)})`;
+}
+
+function shade(hex, percent) {
+  const num = parseInt(hex.slice(1), 16);
+  let r = (num >> 16) + Math.round(2.55 * percent);
+  let g = ((num >> 8) & 0x00FF) + Math.round(2.55 * percent);
+  let b = (num & 0x0000FF) + Math.round(2.55 * percent);
+  r = Math.max(0, Math.min(255, r)); g = Math.max(0, Math.min(255, g)); b = Math.max(0, Math.min(255, b));
+  return `#${(r << 16 | g << 8 | b).toString(16).padStart(6, '0')}`;
+}
+
+// ---- Personalized check ----
+document.getElementById('checkBtn').addEventListener('click', () => {
+  const manualVal = document.getElementById('manualAqi').value;
+  const aqi = manualVal !== "" ? parseFloat(manualVal) : currentAqi;
+
+  const resultEl = document.getElementById('result');
+  if (aqi === null || aqi === undefined || isNaN(aqi)) {
+    resultEl.classList.add('visible');
+    resultEl.style.borderLeftColor = "#7A2E3A";
+    document.getElementById('resultTag').textContent = "No reading yet";
+    document.getElementById('resultTag').style.background = "#7A2E3A";
+    document.getElementById('resultHeadline').textContent = "Fetch a live reading or enter one manually first";
+    document.getElementById('resultBody').textContent = "";
+    return;
+  }
+
+  const age = document.getElementById('age').value ? parseInt(document.getElementById('age').value) : null;
+  const conditions = [...document.querySelectorAll('.checks input:checked')].map(el => el.value);
+  const station = document.getElementById('station').value;
+
+  const r = getPersonalizedAlert(aqi, age, conditions, station);
+
+  resultEl.classList.add('visible');
+  resultEl.style.borderLeftColor = r.cat.color;
+  const tagEl = document.getElementById('resultTag');
+  tagEl.textContent = r.cat.category;
+  tagEl.style.background = r.cat.color;
+
+  const headlineEl = document.getElementById('resultHeadline');
+  const bodyEl = document.getElementById('resultBody');
+
+  if (!r.shouldAlert) {
+    headlineEl.textContent = "No action needed";
+    bodyEl.textContent = `Forecast AQI ${Math.round(r.forecastAqi)} (${r.cat.category}) in ${station} is below your alert threshold.`;
+  } else {
+    const who = r.profile.labels.length ? ` (relevant: ${r.profile.labels.join(", ")})` : "";
+    headlineEl.textContent = `Health Alert${who}`;
+    bodyEl.textContent = `AQI ${Math.round(r.forecastAqi)} (${r.cat.category}) in ${station}. ${r.cat.statement} Consider limiting prolonged outdoor exertion.`;
+  }
+});
+</script>
+</body>
+</html>
